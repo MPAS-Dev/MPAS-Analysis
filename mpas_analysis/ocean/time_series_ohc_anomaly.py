@@ -154,8 +154,11 @@ class TimeSeriesOHCAnomaly(AnalysisTask):
         """
         super().setup_and_check()
 
-        self.cp = self.namelist.getfloat('config_specific_heat_sea_water')
-        self.rho = self.namelist.getfloat('config_density0')
+        self.cp = self.namelist.getfloat(
+            'config_specific_heat_sea_water',
+            default=cime_constants['SHR_CONST_CPSW'])
+        self.rho = self.namelist.getfloat(
+            'config_density0', default=cime_constants['SHR_CONST_RHOSW'])
         self.meshFilename = self.get_mesh_filename()
 
     def _compute_ohc(self, ds):

@@ -11,6 +11,8 @@
 import xarray as xr
 import numpy as np
 
+from mpas_tools.cime.constants import constants as cime_constants
+
 from mpas_analysis.shared import AnalysisTask
 from mpas_analysis.shared.climatology import RemapMpasClimatologySubtask
 from mpas_analysis.shared.plot import PlotClimatologyMapSubtask
@@ -263,8 +265,11 @@ class RemapMpasOHCClimatology(RemapMpasClimatologySubtask):
         self.ref_year_climatology_task.add_variables(self.variableList,
                                                      self.seasons)
 
-        self.cp = self.namelist.getfloat('config_specific_heat_sea_water')
-        self.rho = self.namelist.getfloat('config_density0')
+        self.cp = self.namelist.getfloat(
+            'config_specific_heat_sea_water',
+            default=cime_constants['SHR_CONST_CPSW'])
+        self.rho = self.namelist.getfloat(
+            'config_density0', default=cime_constants['SHR_CONST_RHOSW'])
 
     def customize_masked_climatology(self, climatology, season):
         """
