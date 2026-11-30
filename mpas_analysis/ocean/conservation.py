@@ -20,6 +20,8 @@ import os
 import subprocess
 import xarray as xr
 
+from mpas_tools.cime.constants import constants as cime_constants
+
 from mpas_analysis.shared.analysis_task import AnalysisTask
 from mpas_analysis.shared.constants import constants
 from mpas_analysis.shared.html import write_image_xml
@@ -570,7 +572,9 @@ class ConservationTask(AnalysisTask):
                                           variableList=[var])
                 A = ds_ts[var].mean()
                 land_ice_mass_change = self._get_variable(ds, 'landIceMassChange', mks=True)
-                rho = self.namelist.getfloat('config_density0')
+                rho = self.namelist.getfloat(
+                    'config_density0',
+                    default=cime_constants['SHR_CONST_RHOSW'])
                 # Convert from to kg to m
                 variable = land_ice_mass_change / (rho * A)
 
