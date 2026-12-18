@@ -187,7 +187,7 @@ class NameList:
 
         return int(self.nml[key.lower()])
 
-    def getfloat(self, key):
+    def getfloat(self, key, default=None):
         """
         Get the float value associated with a given key
 
@@ -195,6 +195,10 @@ class NameList:
         ----------
         key : str
             The key to get a value for
+
+        default : float, optional
+            A value to return if ``key`` is not in the namelist.  If not
+            provided, a missing ``key`` raises a ``KeyError``.
 
         Returns
         -------
@@ -205,6 +209,8 @@ class NameList:
         # -------
         # Phillip Wolfram, Xylar Asay-Davis
 
+        if default is not None and key.lower() not in self.nml:
+            return float(default)
         return float(self.nml[key.lower()])
 
     def getbool(self, key):

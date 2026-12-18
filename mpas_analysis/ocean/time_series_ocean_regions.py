@@ -690,9 +690,12 @@ class ComputeRegionTimeSeriesSubtask(AnalysisTask):
         ds = dsIn[vars].where(cellMask, drop=True)
 
         # specific heat [J/(kg*degC)]
-        cp = self.namelist.getfloat('config_specific_heat_sea_water')
+        cp = self.namelist.getfloat(
+            'config_specific_heat_sea_water',
+            default=cime_constants['SHR_CONST_CPSW'])
         # [kg/m3]
-        rho = self.namelist.getfloat('config_density0')
+        rho = self.namelist.getfloat(
+            'config_density0', default=cime_constants['SHR_CONST_RHOSW'])
 
         temp = ds.timeMonthly_avg_activeTracers_temperature
         thick = ds.timeMonthly_avg_layerThickness

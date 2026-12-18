@@ -47,6 +47,14 @@ class TestNamelist(TestCase):
         self.assertApproxEqual(self.nl.getfloat('config_min_thickness'), 1.0)
         self.assertEqual(self.nl.getbool('config_do_restart'), False)
 
+        # a default is used only when the option is missing
+        self.assertApproxEqual(
+            self.nl.getfloat('config_min_thickness', default=2.0), 1.0)
+        self.assertApproxEqual(
+            self.nl.getfloat('config_not_in_namelist', default=2.0), 2.0)
+        with self.assertRaises(KeyError):
+            self.nl.getfloat('config_not_in_namelist')
+
         # tests for use of ' and " for string selections
         self.assertEqual(self.nl.config_test_extra_equals1, 'a = b')
         self.assertEqual(self.nl.config_test_extra_equals2, 'a = b')
