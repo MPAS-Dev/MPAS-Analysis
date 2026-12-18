@@ -305,7 +305,7 @@
 
 <div class="viewcode-block" id="NameList.getfloat">
 <a class="viewcode-back" href="../../../../developers_guide/generated/mpas_analysis.shared.io.namelist_streams_interface.NameList.getfloat.html#mpas_analysis.shared.io.namelist_streams_interface.NameList.getfloat">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">getfloat</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">getfloat</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Get the float value associated with a given key</span>
 
@@ -313,6 +313,10 @@
 <span class="sd">        ----------</span>
 <span class="sd">        key : str</span>
 <span class="sd">            The key to get a value for</span>
+
+<span class="sd">        default : float, optional</span>
+<span class="sd">            A value to return if ``key`` is not in the namelist.  If not</span>
+<span class="sd">            provided, a missing ``key`` raises a ``KeyError``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -323,6 +327,8 @@
         <span class="c1"># -------</span>
         <span class="c1"># Phillip Wolfram, Xylar Asay-Davis</span>
 
+        <span class="k">if</span> <span class="n">default</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">key</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nml</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">default</span><span class="p">)</span>
         <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nml</span><span class="p">[</span><span class="n">key</span><span class="o">.</span><span class="n">lower</span><span class="p">()])</span></div>
 
 

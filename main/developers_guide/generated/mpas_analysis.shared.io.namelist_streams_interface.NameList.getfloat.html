@@ -136,11 +136,15 @@
 <h1>mpas_analysis.shared.io.namelist_streams_interface.NameList.getfloat<a class="headerlink" href="#mpas-analysis-shared-io-namelist-streams-interface-namelist-getfloat" title="Link to this heading"></a></h1>
 <dl class="py method">
 <dt class="sig sig-object py" id="mpas_analysis.shared.io.namelist_streams_interface.NameList.getfloat">
-<span class="sig-prename descclassname"><span class="pre">NameList.</span></span><span class="sig-name descname"><span class="pre">getfloat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/mpas_analysis/shared/io/namelist_streams_interface.html#NameList.getfloat"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mpas_analysis.shared.io.namelist_streams_interface.NameList.getfloat" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">NameList.</span></span><span class="sig-name descname"><span class="pre">getfloat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/mpas_analysis/shared/io/namelist_streams_interface.html#NameList.getfloat"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mpas_analysis.shared.io.namelist_streams_interface.NameList.getfloat" title="Link to this definition"></a></dt>
 <dd><p>Get the float value associated with a given key</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>key</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The key to get a value for</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>key</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The key to get a value for</p></li>
+<li><p><strong>default</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – A value to return if <code class="docutils literal notranslate"><span class="pre">key</span></code> is not in the namelist.  If not
+provided, a missing <code class="docutils literal notranslate"><span class="pre">key</span></code> raises a <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>.</p></li>
+</ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>value</strong> (<em>float</em>) – The value associated with <code class="docutils literal notranslate"><span class="pre">key</span></code></p>

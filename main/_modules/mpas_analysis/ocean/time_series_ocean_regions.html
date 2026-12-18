@@ -794,9 +794,12 @@
         <span class="n">ds</span> <span class="o">=</span> <span class="n">dsIn</span><span class="p">[</span><span class="nb">vars</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">cellMask</span><span class="p">,</span> <span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
         <span class="c1"># specific heat [J/(kg*degC)]</span>
-        <span class="n">cp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">namelist</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">'config_specific_heat_sea_water'</span><span class="p">)</span>
+        <span class="n">cp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">namelist</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span>
+            <span class="s1">'config_specific_heat_sea_water'</span><span class="p">,</span>
+            <span class="n">default</span><span class="o">=</span><span class="n">cime_constants</span><span class="p">[</span><span class="s1">'SHR_CONST_CPSW'</span><span class="p">])</span>
         <span class="c1"># [kg/m3]</span>
-        <span class="n">rho</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">namelist</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span><span class="s1">'config_density0'</span><span class="p">)</span>
+        <span class="n">rho</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">namelist</span><span class="o">.</span><span class="n">getfloat</span><span class="p">(</span>
+            <span class="s1">'config_density0'</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">cime_constants</span><span class="p">[</span><span class="s1">'SHR_CONST_RHOSW'</span><span class="p">])</span>
 
         <span class="n">temp</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">timeMonthly_avg_activeTracers_temperature</span>
         <span class="n">thick</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">timeMonthly_avg_layerThickness</span>
