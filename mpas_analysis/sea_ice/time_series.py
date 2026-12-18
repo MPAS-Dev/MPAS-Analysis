@@ -708,13 +708,14 @@ class TimeSeriesSeaIce(AnalysisTask):
                 {'iceConc': 'iceArea',
                  'iceThick': 'iceVolume',
                  'snowDepth': 'snowVolume'})
-            dsAreaSum['iceThickness'] = (dsAreaSum.iceVolume /
-                                         dsMesh.areaCell.sum('nCells'))
-            dsAreaSum['snowDepth'] = (dsAreaSum.snowVolume /
-                                      dsMesh.areaCell.sum('nCells'))
 
             if os.path.exists(outFileNames[hemisphere]):
-                dsAreaSum = xr.concat([dsCache, dsAreaSum], dim='Time')
+                # the mean thickness and snow depth are recomputed below from
+                # the totals, so cached values from older versions (which
+                # used a different denominator) don't persist
+                dsCacheTotals = dsCache.drop_vars(
+                    ['iceThickness', 'snowDepth'], errors='ignore')
+                dsAreaSum = xr.concat([dsCacheTotals, dsAreaSum], dim='Time')
                 dsCache.close()
             else:
                 dsAreaSum['iceArea'].attrs['units'] = 'm$^2$'
@@ -726,12 +727,23 @@ class TimeSeriesSeaIce(AnalysisTask):
                 dsAreaSum['snowVolume'].attrs['units'] = 'm$^3$'
                 dsAreaSum['snowVolume'].attrs['description'] = \
                     f'Total {hemisphere} snow volume'
-                dsAreaSum['iceThickness'].attrs['units'] = 'm'
-                dsAreaSum['iceThickness'].attrs['description'] = \
-                    f'Mean {hemisphere} sea ice thickness'
-                dsAreaSum['snowDepth'].attrs['units'] = 'm'
-                dsAreaSum['snowDepth'].attrs['description'] = \
-                    f'Mean {hemisphere} snow depth'
+
+            # mean thickness and snow depth over the ice-covered area of the
+            # hemisphere (volume divided by ice area), consistent with the
+            # CMIP6 definition of sea-ice thickness (sithick).  The ice area
+            # uses the same mask as the volumes, including any cells excluded
+            # by maxAllowedSeaIceThickness.  Undefined (NaN) when ice free.
+            iceArea = dsAreaSum.iceArea.where(dsAreaSum.iceArea > 0.)
+            dsAreaSum['iceThickness'] = dsAreaSum.iceVolume / iceArea
+            dsAreaSum['iceThickness'].attrs['units'] = 'm'
+            dsAreaSum['iceThickness'].attrs['description'] = \
+                f'Mean {hemisphere} sea ice thickness over the ice-covered ' \
+                f'area (total ice volume divided by total ice area)'
+            dsAreaSum['snowDepth'] = dsAreaSum.snowVolume / iceArea
+            dsAreaSum['snowDepth'].attrs['units'] = 'm'
+            dsAreaSum['snowDepth'].attrs['description'] = \
+                f'Mean {hemisphere} snow depth over the ice-covered ' \
+                f'area (total snow volume divided by total ice area)'
 
             dsTimeSeries[hemisphere] = dsAreaSum
 
