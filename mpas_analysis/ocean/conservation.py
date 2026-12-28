@@ -158,10 +158,12 @@ class ConservationTask(AnalysisTask):
 
         self.startYear = self.config.getint('timeSeries', 'startYear')
         self.endYear = self.config.getint('timeSeries', 'endYear')
+        self.startDate = f'{self.startYear:04d}-01-01_00:00:00'
+        self.endDate = f'{self.endYear:04d}-12-31_23:59:59'
         self.inputFiles = sorted(self.historyStreams.readpath(
             'conservationCheckOutput',
-            startDate=f'{self.startYear:04d}-01-01_00:00:00',
-            endDate=f'{self.endYear:04d}-01-01_00:00:00',
+            startDate=self.startDate,
+            endDate=self.endDate,
             calendar=self.calendar))
 
         if len(self.inputFiles) == 0:
@@ -410,8 +412,8 @@ class ConservationTask(AnalysisTask):
                                calendar=self.calendar,
                                variableList=self.variableList[plot_type],
                                timeVariableNames='xtime',
-                               startDate=f'{self.startYear:04d}-01-01_00:00:00',
-                               endDate=f'{self.endYear:04d}-01-01_00:00:00')
+                               startDate=self.startDate,
+                               endDate=self.endDate)
 
         if self.controlConfig is not None:
             baseDirectory = build_config_full_path(
@@ -536,12 +538,10 @@ class ConservationTask(AnalysisTask):
                 variable = source_variable.cumsum(axis=0)
             elif varname == 'landIceMassChange':
                 land_ice_mass_flux = self._get_variable(ds, 'landIceMassFlux', mks=True)
-                # Assume that the frequency of output is monthly
-                dt = constants.sec_per_month
-                # Convert from kg/s to kg/month
-                land_ice_mass_flux = land_ice_mass_flux * dt
-                # Convert from kg/month to kg
-                variable = np.cumsum(land_ice_mass_flux)
+                # Each flux is a mean over the time since the previous record
+                dt = _get_seconds_between_records(ds)
+                # Convert from kg/s to kg per record and accumulate
+                variable = (land_ice_mass_flux * dt).cumsum(axis=0)
 
             elif varname == 'accumulatedLandIceFluxTotal':
                 variable = self._get_variable(ds, 'accumulatedLandIceFlux', mks=True) + \
@@ -557,8 +557,8 @@ class ConservationTask(AnalysisTask):
             elif varname == 'landIceSshChange':
                 ts_files = sorted(self.historyStreams.readpath(
                     'timeSeriesStatsMonthlyOutput',
-                    startDate=f'{self.startYear:04d}-01-01_00:00:00',
-                    endDate=f'{self.endYear:04d}-01-01_00:00:00',
+                    startDate=self.startDate,
+                    endDate=self.endDate,
                     calendar=self.calendar))
                 # Note that here we assume that the area of the ocean is constant in time
                 # to save computational expense because most configurations do not allow
@@ -593,7 +593,7 @@ class ConservationTask(AnalysisTask):
             salt_vars = ['initialSalt', 'finalSalt', 'absoluteSaltError',
                          'relativeSaltError', 'saltChange']
             mass_flux_vars = ['netMassFlux', 'landIceMassFlux']
-            salt_flux_vars = ['netSaltFlux, accumulatedSeaIceSalinityFlux']
+            salt_flux_vars = ['netSaltFlux', 'accumulatedSeaIceSalinityFlux']
             ssh_vars = ['landIceSshChange', 'sshChange']
             if (varname in mass_vars) or (varname in salt_vars):
                 # Convert from kg to Gt
@@ -800,3 +800,27 @@ class ConservationTask(AnalysisTask):
         ds.to_netcdf(self.outputFile, format='NETCDF4')
 
         self.logger.info('Time series successfully created with xarray.')
+
+
+def _get_seconds_between_records(ds):
+    """
+    Get the time between each record and the one before it. The time before the
+    first record isn't known, so it is taken to be the same as for the second.
+
+    Parameters
+    ----------
+    ds : xarray.Dataset
+        A dataset with a ``Time`` coordinate in days
+
+    Returns
+    -------
+    dt : xarray.DataArray
+        The time in seconds between records, with dimension ``Time``
+    """
+    if ds.sizes['Time'] < 2:
+        raise ValueError('At least 2 records are needed to determine the time '
+                         'between conservation records')
+    days = np.diff(ds.Time.values)
+    days = np.insert(days, 0, days[0])
+    return xr.DataArray(days * constants.sec_per_day,
+                        coords={'Time': ds.Time}, dims=('Time',))
